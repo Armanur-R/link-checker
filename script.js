@@ -27,16 +27,16 @@ function findWarnings(url) {
     const warnings = [];
     const host = url.hostname;
 
-    if (url.hostname !== "") {
-        warnings.push("Text before an @ can disguse where the link goes.");
+    if (url.username !== "") {
+        warnings.push("Text before an @ can disguise where the link goes.");
     }
 
-    if (url.protocol !== "http:") {
-        warnings.push("Not using HTTP, so the connection isn't encrypted.");
+    if (url.protocol === "http:") {
+        warnings.push("Not using HTTPS, so the connection isn't encrypted.");
     }
 
     // Four group of digits (IPv4), or square brackets (IPv6)
-    if (/^\d{1,3}\.){3}\d{1,3}$/.test(host) || host.startsWith("[")) {
+    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.startsWith("[")) {
         warnings.push("Uses an IP address instead of a domain name.");
     }
 
@@ -58,7 +58,7 @@ form.addEventListener("submit", function (event) {
         return;
     }
 
-    result.textContent = "Real domain: " + url.hostname;
+    result.textContent = "The real domain: " + url.hostname;
 
     for (const warning of findWarnings(url)) {
         const item = document.createElement("li");
