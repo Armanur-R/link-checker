@@ -112,7 +112,7 @@ form.addEventListener("submit", function (event) {
         return;
     }
 
-    result.textContent = "The real domain is: " + url.hostname;
+    result.textContent = "The domain is: " + url.hostname;
 
     const warnings = findWarnings(url);
 
@@ -120,7 +120,7 @@ form.addEventListener("submit", function (event) {
         summary.textContent = "No warning signs found by these checks.";
     } else {
         const word = warnings.length === 1 ? "sign" : "signs";
-        summary.textContent = warnings.length + " warning " + word + "found";
+        summary.textContent = warnings.length + " warning " + word + " found";
         summary.className =  "alert";
     }
 
