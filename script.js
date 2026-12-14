@@ -7,6 +7,9 @@ const warningList = document.getElementById("warnings");
 // A short starter list of link shorterners
 const SHORTENERS = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "ow.ly", "buff.ly", "adf.ly", "bit.do", "cutt.ly", "shorte.st", "soo.gd", "s.id", "v.gd"];
 
+// Domains that are often impersonated
+const TRUSTED = ["paypal.com", "google.com", "apple.com", "microsoft.com", "amazon.com", "facebook.com", "twitter.com", "linkedin.com", "instagram.com", "github.com", "dropbox.com"];
+
 // Turn the text into a URL object, or return null if it isn't a link
 function parseLink(text) {
     // New URL() needs a scheme shuch as https://
@@ -20,6 +23,50 @@ function parseLink(text) {
     }   catch (error) {
         return null;
     }
+}
+
+// True if the host is a trusted domain or one of its subdomains
+function isOfficial(host) {
+  return TRUSTED.some(function (domain) {
+    return host === domain || host.endsWith("." + domain);
+  });
+}
+
+// Undo common character swaps, such as 1 for l
+function normalize(text) {
+  return text
+    .replaceAll("0", "o")
+    .replaceAll("1", "l")
+    .replaceAll("3", "e")
+    .replaceAll("5", "s")
+    .replaceAll("rn", "m")
+    .replaceAll("vv", "w");
+}
+
+// Return warnings about domains that imitate other ones
+function findImitations(host) {
+  const warnings = [];
+
+  // Browsers encode non-English characters as labels starting with xn--
+  if (host.split(".").some((label) => label.startsWith("xn--"))) {
+    warnings.push("Contains special characters that may imitate English letters.");
+  }
+
+  if (isOfficial(host)) {
+    return warnings;
+  }
+
+  for (const domain of TRUSTED) {
+    const brand = domain.split(".")[0]; // "paypal.com" becomes "paypal"
+
+    if (host.includes(brand)) {
+      warnings.push("Mentions " + brand + " but isn't " + domain + ".");
+    } else if (normalize(host).includes(brand)) {
+      warnings.push("Looks like an imitation of " + domain + ".");
+    }
+  }
+
+  return warnings;
 }
 
 // Return a list of warning messages for a URL object
@@ -44,6 +91,8 @@ function findWarnings(url) {
         warnings.push("Shortened link, so the real destination is hidden.");
     }
 
+    warnings.push(...findImitations(host));
+    
     return warnings;
 }
 
