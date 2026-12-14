@@ -3,6 +3,7 @@ const form = document.getElementById("check-form");
 const input = document.getElementById("link-input");
 const result = document.getElementById("result");
 const warningList = document.getElementById("warnings");
+const summary = document.getElementById("summary");
 
 // A short starter list of link shorterners
 const SHORTENERS = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "ow.ly", "buff.ly", "adf.ly", "bit.do", "cutt.ly", "shorte.st", "soo.gd", "s.id", "v.gd"];
@@ -92,13 +93,17 @@ function findWarnings(url) {
     }
 
     warnings.push(...findImitations(host));
-    
+
     return warnings;
 }
 
 form.addEventListener("submit", function (event) {
     event.preventDefault();
-    warningList.textContent = ""; // Clears the previous warnings
+
+    // Clear previous results
+    warningList.textContent = "";
+    summary.textContent = "";
+    summary.className = "";
 
     const url = parseLink(input.value.trim());
 
@@ -107,9 +112,19 @@ form.addEventListener("submit", function (event) {
         return;
     }
 
-    result.textContent = "The real domain: " + url.hostname;
+    result.textContent = "The real domain is: " + url.hostname;
 
-    for (const warning of findWarnings(url)) {
+    const warnings = findWarnings(url);
+
+    if (warnings.length === 0) {
+        summary.textContent = "No warning signs found by these checks.";
+    } else {
+        const word = warnings.length === 1 ? "sign" : "signs";
+        summary.textContent = warnings.length + " warning " + word + "found";
+        summary.className =  "alert";
+    }
+
+    for (const warning of warnings) {
         const item = document.createElement("li");
         item.textContent = warning;
         warningList.appendChild(item);

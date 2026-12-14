@@ -18,5 +18,29 @@ button {
 }
 
 #result {
-    overflow-wrap: anywhere;
+    font-weight: bold;
+}
+
+.alert {
+    color: #a40000;
+    font-weight: bold;
+}
+
+#warnings li {
+    list-style: none;
+    padding: 0;
+}
+
+#warnings li {
+    background: #fff4e5;
+    border-left: 4px solid #d97706;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+}
+
+.note {
+    color: #555;
+    font-size: 0.9rem;
+    border-top: 1px solid #ddd;
+    padding-top: 12px;
 }
