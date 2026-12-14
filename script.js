@@ -11,6 +11,8 @@ const SHORTENERS = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "ow.ly",
 // Domains that are often impersonated
 const TRUSTED = ["paypal.com", "google.com", "apple.com", "microsoft.com", "amazon.com", "facebook.com", "twitter.com", "linkedin.com", "instagram.com", "github.com", "dropbox.com"];
 
+// Endings where the registered domain needs three parts (short sample)
+const TWO_PART_SUFFIXES = ["co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "co.nz", "co.jp", "com.br", "co.in", "github.io", "pages.dev", "workers.dev"];
 // Turn the text into a URL object, or return null if it isn't a link
 function parseLink(text) {
     // New URL() needs a scheme shuch as https://
@@ -70,6 +72,20 @@ function findImitations(host) {
   return warnings;
 }
 
+// Cut a hostname down to the part its owner registered
+function getRegisteredDomain(host) {
+  // IP addresses have no registered domain, so leave them whole
+  if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.startsWith("[")) {
+    return host;
+  }
+
+  const parts = host.split(".");
+  const lastTwo = parts.slice(-2).join(".");
+  const count = TWO_PART_SUFFIXES.includes(lastTwo) ? 3 : 2;
+
+  return parts.slice(-count).join(".");
+}
+
 // Return a list of warning messages for a URL object
 function findWarnings(url) {
     const warnings = [];
@@ -112,7 +128,12 @@ form.addEventListener("submit", function (event) {
         return;
     }
 
-    result.textContent = "The domain is: " + url.hostname;
+      const domain = getRegisteredDomain(url.hostname);
+  result.textContent = "Registered domain: " + domain;
+
+  if (domain !== url.hostname) {
+    result.textContent += " (full address: " + url.hostname + ")";
+  }
 
     const warnings = findWarnings(url);
 
