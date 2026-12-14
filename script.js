@@ -120,12 +120,16 @@ form.addEventListener("submit", function (event) {
     warningList.textContent = "";
     summary.textContent = "";
     summary.className = "";
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
 
     const url = parseLink(input.value.trim());
 
     if (url === null) {
-        result.textContent = "That doesn't look like a link...";
-        return;
+      result.textContent = "Enter a web address, for example: https://www.example.com";
+      input.setAttribute("aria-invalid", "true"); // Marks the input as wrong
+      input.setAttribute("aria-describedby", "result"); // Linkes the message to it
+      return;
     }
 
       const domain = getRegisteredDomain(url.hostname);
